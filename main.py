@@ -3,7 +3,7 @@ from pydantic import BaseModel
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
-
+import spacy
 
 load_dotenv()
 CAMPUSAI_API_KEY = os.getenv("CAMPUSAI_API_KEY")
@@ -15,12 +15,13 @@ class TextInput(BaseModel):
 app = FastAPI(title="Task 3 - Text to persons")
 
 
+
+#Extract with LLM
 def campusai_extract_persons(text):
     
     prompt = f"""Extract all person names from the text below.
     Return list of strings separated by // where each string is a name.
-    Example: name1//name2//...
-    If no names are found, return an empty list. Text: {text}"""
+    Text: {text}"""
     history=[]
     history.append({"role": "user", "content": prompt})
     
@@ -35,6 +36,21 @@ def campusai_extract_persons(text):
 
     #print(clean_response)
     return clean_response
+
+
+
+#Extract with spaCy
+def spacy_extract_persons(text):
+
+    nlp = spacy.load("en_core_web_trf") #english model
+    doc = nlp(text)
+    for ent in doc.ents:
+        print(ent.text, ent.label_)
+
+    person_names = [ent.text for ent in doc.ents if ent.label_ == "PERSON"]
+
+    return person_names
+
 
 
 @app.post("/v1/extract-persons")

@@ -8,7 +8,7 @@ expected = [
 ]
 
 import os
-from main import campusai_extract_persons
+from main import campusai_extract_persons, spacy_extract_persons
 
 def test_examples_from_prompt():
     examples = [
